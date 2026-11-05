@@ -18,9 +18,8 @@ package cn.xbatis.core.mybatis.typeHandler;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.type.TypeFactory;
 
-import java.util.Collection;
+import java.lang.reflect.Type;
 import java.util.Objects;
 
 public class JacksonTypeHandler extends AbstractJsonTypeHandler {
@@ -29,24 +28,13 @@ public class JacksonTypeHandler extends AbstractJsonTypeHandler {
 
     protected final JavaType javaType;
 
-    public JacksonTypeHandler(Class<?> type) {
+    public JacksonTypeHandler(Type type) {
         super(type);
-        javaType = getObjectMapper().constructType(this.type);
+        javaType = getObjectMapper().constructType(this.getType());
     }
 
-    public JacksonTypeHandler(Class<?> type, Class<?> genericType) {
-        super(type, genericType);
-        TypeFactory typeFactory = getObjectMapper().getTypeFactory();
-        if (this.genericType == null) {
-            javaType = typeFactory.constructType(this.type);
-        } else if (Collection.class.isAssignableFrom(this.type)) {
-            Class<? extends Collection> collectionClass = (Class<? extends Collection>) this.type;
-            javaType = typeFactory.constructCollectionType(collectionClass, typeFactory.constructType(this.genericType));
-        } else if (this.type.isArray()) {
-            javaType = getObjectMapper().getTypeFactory().constructArrayType(typeFactory.constructType(this.genericType));
-        } else {
-            javaType = getObjectMapper().constructType(this.type);
-        }
+    public JacksonTypeHandler(Class<?> clazz) {
+        this((Type) clazz);
     }
 
     private ObjectMapper getObjectMapper() {
