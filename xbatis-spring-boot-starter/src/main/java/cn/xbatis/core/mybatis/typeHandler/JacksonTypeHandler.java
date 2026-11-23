@@ -24,25 +24,22 @@ import java.util.Objects;
 
 public class JacksonTypeHandler extends AbstractJsonTypeHandler {
 
-    private static volatile ObjectMapper OBJECT_MAPPER;
+    private static volatile ObjectMapper OBJECT_MAPPER = JsonMapper.builder()
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, true)
+            .build();
 
     protected final JavaType javaType;
+
+    public JacksonTypeHandler(Class<?> clazz) {
+        this((Type) clazz);
+    }
 
     public JacksonTypeHandler(Type type) {
         super(type);
         javaType = getObjectMapper().constructType(this.getType());
     }
 
-    public JacksonTypeHandler(Class<?> clazz) {
-        this((Type) clazz);
-    }
-
     private ObjectMapper getObjectMapper() {
-        if (Objects.isNull(OBJECT_MAPPER)) {
-            OBJECT_MAPPER = JsonMapper.builder()
-                    .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, true)
-                    .build();
-        }
         return OBJECT_MAPPER;
     }
 
